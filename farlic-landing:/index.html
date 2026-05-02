@@ -1,0 +1,635 @@
+<html lang="es-MX">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FARLIC — Sistemas constructivos térmicos ultraligeros</title>
+    <meta name="description" content="Bloques EPS, sistemas constructivos térmicos e impermeabilización de obra. Diseñados para proyectos donde el peso, el aislamiento y los tiempos importan.">
+    <meta property="og:title" content="FARLIC — Sistemas constructivos térmicos ultraligeros">
+    <meta property="og:description" content="Bloques EPS, sistemas constructivos térmicos e impermeabilización de obra.">
+    <meta property="og:image" content="assets/farlic-frame-1.png">
+    
+    <!-- Favicon SVG inline (F italic bone sobre fondo negro FARLIC) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230A0A0A' rx='4'/%3E%3Ctext x='50%25' y='54%25' font-family='Georgia,serif' font-style='italic' font-weight='400' font-size='22' fill='%23F5F2ED' text-anchor='middle' dominant-baseline='central'%3EF%3C/text%3E%3C/svg%3E">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Barlow:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        farlic: {
+                            black: '#0A0A0A', bone: '#F5F2ED', amber: '#C8772E',
+                            graphite: '#2A2A2A', concrete: '#8C8780',
+                        }
+                    },
+                    fontFamily: {
+                        heading: ['"Instrument Serif"', 'serif'],
+                        body: ['Barlow', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    borderRadius: { DEFAULT: '9999px' }
+                }
+            }
+        }
+    </script>
+
+    <!-- Babel standalone para procesar JSX inline -->
+    <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js"></script>
+
+    <!-- Import map: resuelve módulos ESM desde esm.sh (más confiable que UMD globals en 2026) -->
+    <script type="importmap">
+    {
+      "imports": {
+        "react": "https://esm.sh/react@18.3.1",
+        "react-dom/client": "https://esm.sh/react-dom@18.3.1/client?deps=react@18.3.1",
+        "framer-motion": "https://esm.sh/framer-motion@11.11.17?deps=react@18.3.1,react-dom@18.3.1"
+      }
+    }
+    </script>
+
+    <style>
+        :root {
+            --farlic-black: #0A0A0A; --farlic-bone: #F5F2ED;
+            --farlic-amber: #C8772E; --farlic-graphite: #2A2A2A;
+            --farlic-concrete: #8C8780;
+        }
+        body { background: var(--farlic-black); color: var(--farlic-bone); overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+
+        .liquid-glass {
+            background: rgba(255,255,255,0.01);
+            background-blend-mode: luminosity;
+            backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+            border: none;
+            box-shadow: inset 0 1px 1px rgba(255,255,255,0.1);
+            position: relative; overflow: hidden;
+        }
+        .liquid-glass::before {
+            content: ""; position: absolute; inset: 0;
+            border-radius: inherit; padding: 1.4px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.15) 20%, rgba(255,255,255,0) 40%, rgba(255,255,255,0) 60%, rgba(255,255,255,0.15) 80%, rgba(255,255,255,0.45) 100%);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor; mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        .liquid-glass-strong {
+            background: rgba(255,255,255,0.01);
+            background-blend-mode: luminosity;
+            backdrop-filter: blur(50px); -webkit-backdrop-filter: blur(50px);
+            border: none; position: relative; overflow: hidden;
+            box-shadow: 4px 4px 4px rgba(0,0,0,0.05), inset 0 1px 1px rgba(255,255,255,0.15);
+        }
+        .liquid-glass-strong::before {
+            content: ""; position: absolute; inset: 0;
+            border-radius: inherit; padding: 1.4px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0.2) 20%, rgba(255,255,255,0) 40%, rgba(255,255,255,0) 60%, rgba(255,255,255,0.2) 80%, rgba(255,255,255,0.5) 100%);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor; mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--farlic-black); }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+
+        /* Veil sutil sobre el video del hero — el video es muy claro (beige) y el texto blanco necesita contraste */
+        .hero-veil {
+            position: absolute; inset: 0; z-index: 1;
+            background: 
+                linear-gradient(180deg, rgba(10,10,10,0.45) 0%, rgba(10,10,10,0.15) 25%, rgba(10,10,10,0.15) 60%, rgba(10,10,10,0.7) 100%),
+                radial-gradient(ellipse at center, transparent 0%, rgba(10,10,10,0.4) 100%);
+            pointer-events: none;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+            video { display: none !important; }
+            .hero-poster-fallback { display: block !important; }
+        }
+        .hero-poster-fallback { display: none; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <!-- Bootstrap ESM: importa módulos y expone como globals para que Babel los consuma -->
+    <script type="module">
+      import React from 'react';
+      import * as ReactDOMClient from 'react-dom/client';
+      import * as FramerMotion from 'framer-motion';
+      window.React = React;
+      window.ReactDOMClient = ReactDOMClient;
+      window.FramerMotion = FramerMotion;
+      window.__modulesReady = true;
+      window.dispatchEvent(new Event('modulesReady'));
+    </script>
+
+    <script type="text/babel">
+      function bootApp() {
+        const React = window.React;
+        const { useEffect, useRef } = React;
+        const { createRoot } = window.ReactDOMClient;
+        const { motion } = window.FramerMotion;
+
+        const Icons = {
+            ArrowUpRight: ({ className = "h-5 w-5" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <path d="M7 17L17 7" /><path d="M7 7h10v10" />
+                </svg>
+            ),
+            Play: ({ className = "h-4 w-4" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className={className}>
+                    <polygon points="6 4 20 12 6 20 6 4" />
+                </svg>
+            ),
+            Weight: ({ className = "h-8 w-8" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <path d="M12 5v14" /><path d="M5 19h14" /><path d="M5 14h14" /><path d="M9 14v5" /><path d="M15 14v5" /><path d="M12 5a3 3 0 0 0-3 3h6a3 3 0 0 0-3-3z" />
+                </svg>
+            ),
+            Shield: ({ className = "h-8 w-8" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" /><path d="M12 12v.01" />
+                </svg>
+            ),
+            Science: ({ className = "h-6 w-6" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className={className}>
+                    <path d="M12 2a10 10 0 1 0 10 10A10.011 10.011 0 0 0 12 2Zm0 18a8 8 0 1 1 8-8 8.009 8.009 0 0 1-8 8Z"/><path d="M12 6a6 6 0 1 0 6 6 6.006 6.006 0 0 0-6-6Zm0 10a4 4 0 1 1 4-4 4.005 4.005 0 0 1-4 4Z"/>
+                </svg>
+            ),
+            Cube: ({ className = "h-6 w-6" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line>
+                </svg>
+            ),
+            Building: ({ className = "h-6 w-6" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect><path d="M9 22v-4h6v4"></path><path d="M8 6h.01"></path><path d="M16 6h.01"></path><path d="M12 6h.01"></path><path d="M12 10h.01"></path><path d="M12 14h.01"></path><path d="M16 10h.01"></path><path d="M16 14h.01"></path><path d="M8 10h.01"></path><path d="M8 14h.01"></path>
+                </svg>
+            )
+        };
+
+        // FadingVideo con ping-pong loop
+        // Forward (cascada cae) → Reverse simulada via rAF (cascada se construye) → loop
+        const FadingVideo = ({ src, poster, className, ariaLabel }) => {
+            const videoRef = useRef(null);
+            const rafRef = useRef(null);
+            const directionRef = useRef(1);
+
+            useEffect(() => {
+                const video = videoRef.current;
+                if (!video) return;
+
+                video.style.opacity = '0';
+                video.style.transition = 'opacity 0.8s ease-out';
+                
+                const handleLoadedData = () => {
+                    video.play().catch(() => {});
+                    setTimeout(() => { 
+                        if (video) video.style.opacity = '1'; 
+                    }, 50);
+                };
+
+                const startReversePlayback = (vid) => {
+                    let lastTime = performance.now();
+                    const step = (now) => {
+                        const dt = (now - lastTime) / 1000;
+                        lastTime = now;
+                        vid.currentTime = Math.max(0, vid.currentTime - dt);
+                        if (vid.currentTime <= 0.05) {
+                            directionRef.current = 1;
+                            vid.currentTime = 0;
+                            vid.play().catch(() => {});
+                            return;
+                        }
+                        rafRef.current = requestAnimationFrame(step);
+                    };
+                    vid.pause();
+                    rafRef.current = requestAnimationFrame(step);
+                };
+
+                const handleEnded = (e) => {
+                    if (directionRef.current === 1) {
+                        directionRef.current = -1;
+                        startReversePlayback(e.target);
+                    }
+                };
+
+                video.addEventListener('loadeddata', handleLoadedData);
+                video.addEventListener('ended', handleEnded);
+
+                return () => {
+                    video.removeEventListener('loadeddata', handleLoadedData);
+                    video.removeEventListener('ended', handleEnded);
+                    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+                };
+            }, []);
+
+            return (
+                <>
+                    <video
+                        ref={videoRef}
+                        src={src}
+                        poster={poster}
+                        className={className}
+                        muted
+                        playsInline
+                        preload="auto"
+                        aria-label={ariaLabel}
+                    />
+                    <img 
+                        src={poster} 
+                        alt={ariaLabel}
+                        className={`hero-poster-fallback ${className}`}
+                    />
+                </>
+            );
+        };
+
+        const BlurText = ({ text, className, delayOffset = 0 }) => {
+            const words = text.split(" ");
+            const container = {
+                hidden: { opacity: 0 },
+                visible: {
+                    opacity: 1,
+                    transition: { staggerChildren: 0.08, delayChildren: delayOffset }
+                }
+            };
+            const child = {
+                hidden: { filter: 'blur(12px)', opacity: 0, y: 30 },
+                visible: {
+                    filter: 'blur(0px)', opacity: 1, y: 0,
+                    transition: { duration: 0.8, ease: "easeOut" }
+                }
+            };
+
+            return (
+                <motion.p 
+                    className={`flex flex-wrap ${className}`}
+                    variants={container} 
+                    initial="hidden" 
+                    whileInView="visible" 
+                    viewport={{ once: true, amount: 0.3 }}
+                >
+                    {words.map((word, i) => (
+                        <motion.span 
+                            key={i} 
+                            variants={child} 
+                            style={{ display: 'inline-block', marginRight: '0.28em' }}
+                        >
+                            {word}
+                        </motion.span>
+                    ))}
+                </motion.p>
+            );
+        };
+
+        const scrollProps = {
+            initial: { opacity: 0, y: 40, filter: 'blur(10px)' },
+            whileInView: { opacity: 1, y: 0, filter: 'blur(0px)' },
+            viewport: { once: true, amount: 0.2 },
+            transition: { duration: 0.9, ease: 'easeOut' }
+        };
+
+        const Navbar = () => (
+            <motion.nav 
+                initial={{ opacity: 0, y: -20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="px-6 md:px-12 lg:px-16 z-50 fixed top-4 left-0 right-0 flex items-center justify-between"
+            >
+                <div className="w-12 h-12 liquid-glass rounded-full flex items-center justify-center">
+                    <span className="font-heading italic text-white text-2xl pt-1 pr-1">F</span>
+                </div>
+                <div className="hidden md:flex liquid-glass rounded-full p-1.5 items-center">
+                    <div className="flex px-4 space-x-2">
+                        {['Productos', 'Sistema', 'Ingeniería', 'Casos', 'Contacto'].map(link => (
+                            <a key={link} href="#" className="px-3 py-2 text-sm font-medium text-white/80 font-body hover:text-white transition-colors">
+                                {link}
+                            </a>
+                        ))}
+                    </div>
+                    <button className="bg-white text-black rounded-full px-5 py-2 text-sm font-semibold flex items-center gap-1.5 ml-2">
+                        Solicitar cotización <Icons.ArrowUpRight className="h-4 w-4" />
+                    </button>
+                </div>
+                <div className="w-12 h-12 hidden md:block opacity-0"></div>
+            </motion.nav>
+        );
+
+        const Hero = () => (
+            <section className="relative h-screen w-full flex flex-col justify-between overflow-hidden">
+                <FadingVideo 
+                    src="assets/hero-loop.mp4" 
+                    poster="assets/farlic-frame-1.png"
+                    className="absolute inset-0 w-full h-full object-cover z-0"
+                    ariaLabel="Bloque de EPS FARLIC formándose mientras perlas de poliestireno expandible caen sobre él en una nave industrial"
+                />
+                
+                <div className="hero-veil"></div>
+                
+                <div className="relative z-10 flex-1 flex flex-col items-center justify-center pt-24 px-6">
+                    <motion.div 
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.4 }}
+                        className="liquid-glass rounded-full p-1 pl-1 pr-4 flex items-center gap-3 mb-8"
+                    >
+                        <span className="bg-white text-black px-3 py-1 rounded-full text-xs font-bold">Nuevo</span>
+                        <span className="text-sm text-white/90 font-body">Catálogo técnico FARLIC 2026 disponible</span>
+                    </motion.div>
+
+                    <BlurText 
+                        text="Construir más ligero. Construir mejor." 
+                        className="text-6xl md:text-8xl lg:text-[6rem] font-heading italic text-white leading-[0.8] max-w-4xl justify-center tracking-[-4px] text-center" 
+                        delayOffset={0.5}
+                    />
+
+                    <motion.p 
+                        initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1, duration: 1 }}
+                        className="mt-8 text-base md:text-lg text-white max-w-2xl font-body font-light leading-tight text-center"
+                    >
+                        Bloques EPS, sistemas constructivos térmicos e impermeabilización de obra. Diseñados para proyectos donde el peso, el aislamiento y los tiempos importan.
+                    </motion.p>
+
+                    <motion.div 
+                        initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.2 }}
+                        className="flex items-center gap-8 mt-10"
+                    >
+                        <button className="liquid-glass-strong rounded-full px-8 py-3.5 text-sm font-semibold text-white flex items-center gap-2">
+                            Solicitar cotización <Icons.ArrowUpRight />
+                        </button>
+                        <a href="#" className="text-sm text-white font-medium flex items-center gap-2">
+                            Ver ficha técnica <Icons.Play />
+                        </a>
+                    </motion.div>
+
+                    <motion.div 
+                        initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.4 }}
+                        className="flex flex-col sm:flex-row items-stretch gap-4 mt-16"
+                    >
+                        <div className="liquid-glass rounded-[1.5rem] p-6 w-full sm:w-[240px]">
+                            <Icons.Weight className="text-white mb-6" />
+                            <div className="text-5xl font-heading italic text-white tracking-[-1px] leading-none">90%</div>
+                            <div className="text-xs text-white/60 font-body font-light mt-3">Reducción de peso vs. concreto tradicional</div>
+                        </div>
+                        <div className="liquid-glass rounded-[1.5rem] p-6 w-full sm:w-[240px]">
+                            <Icons.Shield className="text-white mb-6" />
+                            <div className="text-5xl font-heading italic text-white tracking-[-1px] leading-none">M1</div>
+                            <div className="text-xs text-white/60 font-body font-light mt-3">Clasificación de resistencia al fuego</div>
+                        </div>
+                    </motion.div>
+                </div>
+
+                <motion.div 
+                    initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.6 }}
+                    className="relative z-10 flex flex-col items-center gap-6 pb-12 px-6"
+                >
+                    <div className="liquid-glass rounded-full px-5 py-1.5 text-xs font-medium text-white/60">
+                        Especificado por desarrolladores líderes en México
+                    </div>
+                    <div className="flex flex-wrap justify-center font-heading italic text-white/40 text-3xl tracking-tight gap-10 md:gap-20">
+                        <span>Vértice</span><span>Norte</span><span>T+M</span><span>Habitar</span><span>Solera</span>
+                    </div>
+                </motion.div>
+            </section>
+        );
+
+        const Problem = () => (
+            <section className="min-h-screen flex items-center px-6 md:px-16 lg:px-24 py-32 bg-farlic-black">
+                <div className="w-full">
+                    <motion.div {...scrollProps}>
+                        <div className="text-xs font-mono uppercase tracking-widest text-[#C8772E] mb-8">// El problema</div>
+                    </motion.div>
+                    <BlurText 
+                        text="El concreto pesa demasiado, aísla poco, y el cliente final paga la cuenta durante 30 años."
+                        className="font-heading italic text-white text-5xl md:text-7xl lg:text-[5.5rem] leading-[0.95] tracking-[-3px] max-w-5xl"
+                    />
+                    <motion.p {...scrollProps} transition={{ delay: 0.3 }} className="mt-16 text-xl text-white/50 font-body font-light max-w-3xl leading-relaxed">
+                        Cada kilo extra es una losa más cara, una ventana de obra más larga, un consumo energético mensual que erosiona la rentabilidad del activo.
+                    </motion.p>
+                </div>
+            </section>
+        );
+
+        const Solution = () => (
+            <section className="min-h-screen flex items-center px-6 md:px-16 lg:px-24 py-32 bg-farlic-black">
+                <div className="w-full">
+                    <motion.div {...scrollProps}>
+                        <div className="text-xs font-mono uppercase tracking-widest text-[#C8772E] mb-8">// La solución</div>
+                    </motion.div>
+                    <BlurText 
+                        text="Un sistema. Tres ventajas medibles."
+                        className="font-heading italic text-white text-5xl md:text-7xl lg:text-[5.5rem] leading-[0.95] tracking-[-3px] max-w-4xl"
+                    />
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-16 md:gap-8 mt-24">
+                        {[
+                            { num: "01", title: "Hasta 90% menos peso.", desc: "Losas y muros que reducen estructura, cimentación y costo total de obra." },
+                            { num: "02", title: "Aislamiento térmico y acústico.", desc: "Sin capas extra, sin sobrecosto, sin sobreplazo." },
+                            { num: "03", title: "Resistente al fuego y carga.", desc: "Clasificación M1, soporta más de 60 kg/m² de carga distribuida." }
+                        ].map((item, i) => (
+                            <motion.div key={i} {...scrollProps} transition={{ delay: i * 0.2 }}>
+                                <div className="font-heading italic text-[#C8772E]/35 text-8xl tracking-[-4px]">{item.num}</div>
+                                <h3 className="font-heading italic text-4xl text-white mt-4">{item.title}</h3>
+                                <p className="mt-6 text-lg text-white/40 font-body font-light leading-snug max-w-[28ch]">{item.desc}</p>
+                            </motion.div>
+                        ))}
+                    </div>
+                </div>
+            </section>
+        );
+
+        const Capabilities = () => (
+            <section className="min-h-screen px-6 md:px-16 lg:px-24 py-32 flex flex-col bg-farlic-black">
+                <motion.div {...scrollProps}>
+                    <div className="text-xs font-mono uppercase tracking-widest text-[#C8772E] mb-8">// El sistema</div>
+                    <h2 className="font-heading italic text-white text-6xl md:text-8xl lg:text-[7rem] leading-[0.85] tracking-[-4px]">
+                        De la perla<br/>al edificio.
+                    </h2>
+                </motion.div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-24">
+                    {[
+                        {
+                            icon: <Icons.Science />, tags: ["Densidad 10–35 kg/m³", "Pre-expansión", "Trazabilidad"],
+                            title: "Materia Prima Calibrada",
+                            desc: "Perlas de poliestireno expandible procesadas en planta propia. Cada lote se calibra por densidad antes de entrar al molde."
+                        },
+                        {
+                            icon: <Icons.Cube />, tags: ["λ ≤ 0.038 W/m·K", "Corte CNC ±2mm", "A medida"],
+                            title: "Bloque EPS",
+                            desc: "Bloques moldeados a vapor y cortados con alambre caliente CNC según planos del proyecto. Geometrías libres."
+                        },
+                        {
+                            icon: <Icons.Building />, tags: ["M1 fuego", "60+ kg/m²", "Cimbra estándar"],
+                            title: "Sistema Constructivo",
+                            desc: "El bloque entra a obra listo para integrarse con cimbra estándar y acabados convencionales."
+                        }
+                    ].map((card, i) => (
+                        <motion.div key={i} {...scrollProps} transition={{ delay: i * 0.15 }} 
+                            className="liquid-glass rounded-[2rem] p-8 min-h-[400px] flex flex-col"
+                        >
+                            <div className="flex items-start justify-between">
+                                <div className="w-12 h-12 liquid-glass rounded-[1rem] flex items-center justify-center text-white">
+                                    {card.icon}
+                                </div>
+                                <div className="flex flex-wrap justify-end gap-2 max-w-[70%]">
+                                    {card.tags.map(tag => (
+                                        <span key={tag} className="liquid-glass rounded-full px-3 py-1 text-[10px] text-white/60 font-body">
+                                            {tag}
+                                        </span>
+                                    ))}
+                                </div>
+                            </div>
+                            <div className="flex-1"></div>
+                            <div>
+                                <h3 className="font-heading italic text-white text-3xl md:text-4xl tracking-[-1px] leading-tight">{card.title}</h3>
+                                <p className="mt-4 text-base text-white/50 font-body font-light leading-snug">{card.desc}</p>
+                            </div>
+                        </motion.div>
+                    ))}
+                </div>
+            </section>
+        );
+
+        const Science = () => (
+            <section className="min-h-screen relative px-6 md:px-16 lg:px-24 py-32 flex items-center overflow-hidden">
+                <img 
+                    src="assets/farlic-frame-2.png" 
+                    alt="Bloque EPS FARLIC en reposo sobre lecho de perlas de poliestireno"
+                    className="absolute inset-0 w-full h-full object-cover z-0" 
+                />
+                <div className="absolute inset-0 bg-black/65 z-[1]"></div>
+                
+                <div className="relative z-10 w-full">
+                    <motion.div {...scrollProps}>
+                        <div className="text-xs font-mono uppercase tracking-widest text-[#C8772E] mb-8">// Ingeniería</div>
+                    </motion.div>
+                    <BlurText text="Datos antes que adjetivos." className="font-heading italic text-white text-5xl md:text-8xl leading-[0.9] tracking-[-3px] max-w-4xl" />
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-y-16 gap-x-12 mt-24 max-w-5xl">
+                        {[
+                            { val: "0.038", label: "W/M·K — CONDUCTIVIDAD TÉRMICA λ" },
+                            { val: "M1", label: "CLASIFICACIÓN AL FUEGO" },
+                            { val: "60+", label: "KG/M² — CARGA DISTRIBUIDA" },
+                            { val: "±2 MM", label: "TOLERANCIA GEOMÉTRICA" },
+                            { val: "10–35", label: "KG/M³ — DENSIDAD CALIBRADA" },
+                            { val: "100%", label: "RECICLABLE EN PLANTA" }
+                        ].map((stat, i) => (
+                            <motion.div key={i} {...scrollProps} transition={{ delay: i * 0.1 }}>
+                                <div className="font-heading italic text-white text-5xl md:text-7xl tracking-[-2px] leading-none">{stat.val}</div>
+                                <div className="text-[10px] text-[#C8772E] font-mono uppercase tracking-widest mt-4">{stat.label}</div>
+                            </motion.div>
+                        ))}
+                    </div>
+                </div>
+            </section>
+        );
+
+        const Testimonials = () => (
+            <section className="min-h-screen px-6 md:px-16 lg:px-24 py-32 bg-farlic-black flex flex-col justify-center">
+                <motion.div {...scrollProps}>
+                    <div className="text-xs font-mono uppercase tracking-widest text-[#C8772E] mb-8">// Voces de obra</div>
+                </motion.div>
+                <BlurText text="Tres testimonios. Tres torres construidas." className="font-heading italic text-white text-5xl md:text-7xl leading-[0.95] tracking-[-3px] max-w-4xl" />
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-20">
+                    {[
+                        { q: "Redujimos la cimentación en un 15% gracias a la ligereza del sistema. El equipo avanzó al doble de velocidad que con sistemas tradicionales.", author: "Ing. Carlos Medina", role: "Director, Torre Norte" },
+                        { q: "La precisión CNC nos permitió ejecutar fachadas curvas sin desperdicio. El aislamiento acústico superó todas las expectativas.", author: "Arq. Sofía Valle", role: "Socia, Vértice" },
+                        { q: "Trabajar con un proveedor que garantiza desde el bloque hasta la impermeabilización simplifica todo. Cero fisuras a dos años.", author: "Roberto Macías", role: "Gerente, T+M" }
+                    ].map((item, i) => (
+                        <motion.div key={i} {...scrollProps} transition={{ delay: i * 0.15 }} className="liquid-glass rounded-[2rem] p-10 flex flex-col">
+                            <div className="font-heading text-6xl text-white/10 leading-none mb-6">"</div>
+                            <p className="font-body font-light text-white/85 text-lg leading-relaxed flex-1 italic">{item.q}</p>
+                            <div className="mt-10 pt-8 border-t border-white/5">
+                                <div className="font-heading italic text-white text-2xl">{item.author}</div>
+                                <div className="font-mono text-[10px] text-[#C8772E] uppercase tracking-widest mt-1">{item.role}</div>
+                            </div>
+                        </motion.div>
+                    ))}
+                </div>
+            </section>
+        );
+
+        const Pricing = () => (
+            <section className="min-h-screen flex flex-col items-center justify-center px-6 py-32 bg-farlic-black">
+                <motion.div {...scrollProps}>
+                    <div className="text-xs font-mono uppercase tracking-widest text-[#C8772E] mb-8">// Cotización</div>
+                </motion.div>
+                <BlurText text="Cotización por proyecto." className="font-heading italic text-white text-6xl md:text-[9rem] leading-[0.8] tracking-[-4px] text-center max-w-6xl" />
+                <motion.p {...scrollProps} className="mt-12 text-xl text-white/40 text-center max-w-xl">
+                    Sin costo. Solo necesitamos planos preliminares y volumen estimado de obra.
+                </motion.p>
+                <motion.button {...scrollProps} className="liquid-glass-strong rounded-full px-12 py-5 text-lg font-bold text-white mt-16 flex items-center gap-3">
+                    Recibir propuesta en 24 horas <Icons.ArrowUpRight className="h-6 w-6" />
+                </motion.button>
+            </section>
+        );
+
+        const Footer = () => (
+            <footer className="px-6 md:px-16 lg:px-24 py-24 border-t border-white/10 bg-farlic-black">
+                <div className="grid grid-cols-1 md:grid-cols-5 gap-16">
+                    <div className="md:col-span-2">
+                        <div className="flex items-center gap-4 mb-8">
+                            <div className="w-12 h-12 liquid-glass rounded-full flex items-center justify-center">
+                                <span className="font-heading italic text-white text-2xl pt-1">F</span>
+                            </div>
+                            <span className="font-heading italic text-white text-3xl tracking-wide">FARLIC</span>
+                        </div>
+                        <div className="text-[10px] text-white/30 font-mono uppercase tracking-[0.2em]">FABRICADO EN MÉXICO</div>
+                    </div>
+                    {['Productos', 'Recursos', 'Empresa'].map((col, i) => (
+                        <div key={col}>
+                            <h4 className="font-mono text-[10px] text-[#C8772E] uppercase tracking-widest mb-8">{col}</h4>
+                            <ul className="space-y-4">
+                                {[['Bloques', 'Sistemas', 'Impermeabilización'], ['Fichas', 'Casos', 'Distribuidores'], ['Planta', 'Certificaciones', 'Contacto']][i].map(l => (
+                                    <li key={l}><a href="#" className="text-sm text-white/40 font-body hover:text-white transition-colors">{l}</a></li>
+                                ))}
+                            </ul>
+                        </div>
+                    ))}
+                </div>
+                <div className="mt-24 pt-12 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6 text-[10px] text-white/20 font-mono tracking-widest">
+                    <div>© 2026 FARLIC. PROPIEDAD INDUSTRIAL REGISTRADA.</div>
+                    <div className="flex gap-10">
+                        <span>ISO 9001:2015</span>
+                        <a href="#" className="hover:text-white transition-colors">LINKEDIN</a>
+                    </div>
+                </div>
+            </footer>
+        );
+
+        const App = () => (
+            <div className="bg-farlic-black min-h-screen text-farlic-bone font-body selection:bg-[#C8772E] selection:text-white">
+                <Navbar />
+                <Hero />
+                <Problem />
+                <Solution />
+                <Capabilities />
+                <Science />
+                <Testimonials />
+                <Pricing />
+                <Footer />
+            </div>
+        );
+
+        const root = createRoot(document.getElementById('root'));
+        root.render(<App />);
+      }
+
+      // Si los módulos ESM ya cargaron, arranca; si no, espera al evento
+      if (window.__modulesReady) {
+        bootApp();
+      } else {
+        window.addEventListener('modulesReady', bootApp);
+      }
+    </script>
+</body>
+</html>
